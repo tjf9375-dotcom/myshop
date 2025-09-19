@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Connecting to Customer Service…</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f6f7;color:#222;}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+    .card{max-width:500px;width:100%;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,0.08);padding:28px;text-align:center;}
+    h1{margin:0 0 12px;font-size:22px;}
+    p{margin:0 0 18px;color:#444;line-height:1.5;}
+    .btn{display:inline-block;padding:12px 20px;border-radius:8px;background:#25D366;color:#fff;text-decoration:none;font-weight:600;cursor:pointer;border:0;}
+    .hint{font-size:13px;color:#777;margin-top:12px;}
+    .tiny{font-size:12px;color:#aaa;margin-top:8px;}
+    .link-reveal{display:block;margin-top:10px;color:#1a73e8;text-decoration:underline;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>😊 Hello~ Welcome to Lucy's Top Custom Shop! ✨🌟</h1>
+      <p>
+        It's a great honor to serve you~ <br>
+        We promise to provide you with: <br><br>
+        ✅ Top quality <br>
+        ✅ Best price <br>
+        ✅ Exclusive service 💝 <br><br>
+        Looking forward to long-term cooperation with you, let us create a perfect experience for you! <br>
+        🌸 Have a nice day 🌸
+      </p>
+
+      <!-- 修改按钮文字，隐藏 WhatsApp 直接提示 -->
+      <button id="chatBtn" class="btn">💬 Click to Contact Us</button>
+
+      <!-- 隐藏原 hint 文本 -->
+      <div class="hint" style="display:none;">If the button doesn’t work, please wait a moment or long-press to copy the link.</div>
+      <div class="tiny" style="display:none;">This page will open WhatsApp only after you click.</div>
+
+      <a id="revealLink" class="link-reveal" style="display:none">Show/Copy Link</a>
+    </div>
+  </div>
+
+  <script>
+    // WhatsApp link (base64 encoded)
+    const ENCODED_TARGET = "aHR0cHM6Ly93YS5tZS84NjE5MzA2MDU4MDE3";
+
+    function safeDecode(b64){
+      try{
+        return atob(b64);
+      }catch(e){
+        console.error('Decode failed', e);
+        return null;
+      }
+    }
+
+    function buildFinalUrl(){
+      let target = safeDecode(ENCODED_TARGET);
+      if(!target) return null;
+      const qs = window.location.search || "";
+      if(qs){
+        if(target.indexOf('?') !== -1) target = target + '&' + qs.slice(1);
+        else target = target + qs;
+      }
+      return target;
+    }
+
+    const btn = document.getElementById('chatBtn');
+    const reveal = document.getElementById('revealLink');
+
+    btn.addEventListener('click', function(){
+      const final = buildFinalUrl();
+      if(!final){
+        alert('Redirect link is not set, please contact admin.');
+        return;
+      }
+      reveal.style.display = 'inline-block';
+      window.location.href = final;
+    });
+
+    reveal.addEventListener('click', function(){
+      const final = buildFinalUrl();
+      if(!final){
+        alert('Link not set');
+        return;
+      }
+      const inp = document.createElement('input');
+      inp.value = final;
+      document.body.appendChild(inp);
+      inp.select();
+      try {
+        document.execCommand('copy');
+        alert('Link copied! Paste it into your browser to open.');
+      } catch (e) {
+        prompt('Please copy the link manually:', final);
+      }
+      document.body.removeChild(inp);
+    });
+  </script>
+</body>
+</html>
